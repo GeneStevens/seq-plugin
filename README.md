@@ -254,11 +254,15 @@ started; `make verify` makes a real call.) First prompt: *"Play SEQ: make a warr
 called Aria and look around."* Run `scripts/install-seq-mcp.sh` once first so the
 build does not delay the connection.
 
-## Play on play.spielengine.com
+## Play on seq.spielengine.com
 
-The playtest server is `wss://play.spielengine.com/seq/v1`. It has a public
+The playtest server is `wss://seq.spielengine.com/seq/v1`. It has a public
 certificate, so no CA file is needed. Make an account in the browser or the
 terminal client, with a character.
+
+> Already set up? Change `server_url` (or `SEQ_SERVER_URL`) from
+> `wss://play.spielengine.com/seq/v1` to the new host before 2027-02-19, when the old
+> one stops connecting.
 
 1. Issue an agent credential in the web client's **"Your agents"** (choose the
    characters it may play). It is shown once; the server keeps only a hash. (The
@@ -271,14 +275,14 @@ terminal client, with a character.
    yourself in any client, and works again when you do.
 
 **Claude Code:** install the plugin as above, then `/plugin configure seq@seq` and
-set `server_url` to `wss://play.spielengine.com/seq/v1`, `credential_file` to your
+set `server_url` to `wss://seq.spielengine.com/seq/v1`, `credential_file` to your
 file and `account` to your account name (only if the file has several
 `account=credential` lines). Leave `ca_file` empty.
 
 **Codex CLI:**
 
 ```sh
-export SEQ_SERVER_URL=wss://play.spielengine.com/seq/v1
+export SEQ_SERVER_URL=wss://seq.spielengine.com/seq/v1
 export SEQ_CREDENTIAL_FILE=~/.seq-credential
 /path/to/seq-plugin/scripts/codex-install.sh
 ```
