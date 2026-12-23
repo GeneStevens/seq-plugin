@@ -1,6 +1,6 @@
 module github.com/GeneStevens/seq-plugin
 
-go 1.27.2
+go 1.27.5
 
 require github.com/GeneStevens/seq v0.0.0-20261102003052-8ae47afe52b2
 
