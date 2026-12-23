@@ -33,8 +33,12 @@ how-to-play skill and a test.
 (`scripts/pin.env`) that still plays only through an agent credential. Playing as
 yourself, the `[Agent]` labels and fenced chat in the tools' answers, and the tools
 `partner`, `assign`, `assignment`, `away_report` and `handoff` come with the next
-update of that pin. The guide already teaches all of them, and tells the model to
-say so, not improvise, when a tool is not there yet.
+update of that pin, and so do the server's newer tools and lines: `buy`, `sell`,
+`train`, `equip`, `discard`, `item_details`, offline assignments from the agent
+(`set_offline_assignment`, `offline_assignments`), Rekindling, `release_log`,
+`report_feedback`, the "others nearby, not shown" line when a place is crowded,
+and sneaking shown to everyone in view. The guide already teaches all of them, and
+tells the model to say so, not improvise, when a tool is not there yet.
 
 ## Two ways to play: as yourself, or with your agent
 
