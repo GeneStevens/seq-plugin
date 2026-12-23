@@ -21,7 +21,7 @@ credential. A third, **P**, ran the `seq-mcp` this plugin pins (seq 8ae47af,
 | 7 | First Steps 3, "Take the job Wolves at Wickett Mill" | That contract is not on the board's current offer (`take_contract` refused, no such contract in view). "Thin the Meadow Wolves" completed the step. | **Wrong by omission**: says "take any contract" but not that the step names one job that may be absent; nor that boards rotate offers by window. |
 | 8 | First Steps 4, East Gate | `go_to` reaches it, `use_door` completes it (20 xp); "Hew Wickett ... East Gate is the way there" while already through it. | Right enough; adapter wording odd (seq). |
 | 9 | Party, second character | `party invite Brenna` from A: Brenna joined at once; her `accept` was refused `no_invitation`. | **Wrong**: says invitations arrive in `inbox` to accept. |
-| 10 | `partner` assist | Followed the leader through the East Gate, then stood 26 m off and did not fight. A second `partner` call never returned, and every later tool call on B hung (goroutine dump: the partner job blocked in `Agent.Do` waiting a result, holding the server lock). Restarting `seq-mcp` and `play_as` brought it back; assist then followed and fought. | **Silent** (a fault in the adapter, for seq). |
+| 10 | `partner` assist | Followed the leader through the East Gate, then stood 26 m off and did not fight. A second `partner` call never returned, and every later tool call on B hung (a stack dump showed the partner job waiting on an action's result while holding the adapter's lock). Restarting `seq-mcp` and `play_as` brought it back; assist then followed and fought. | **Silent** (a fault in the adapter, for seq). |
 | 11 | Fight (`attack "Meadow Wolf"`) | Ambiguous: three candidates, with the hint `nearest Meadow Wolf`. | Half: says candidates are listed; "nearest" only for places. |
 | 12 | AFK | Idle A went AFK: "while you are, a kill your party makes does not count for your quests or contracts". | **Silent**. |
 | 13 | Sneak | `cast Sneak`: B's `observe` shows A with `effects: rogue-sneak (stealth)`; `look` and `whois` say nothing of it, for self or others. | **Silent** (new: sneaking told to others). |
@@ -63,15 +63,15 @@ A fresh warrior, Corwen, on B, by the new text:
 
 ## For a mission in seq (the adapter)
 
-1. `partner`: the background stance job can block forever in `Agent.Do` (waiting a
-   result) while holding the server's lock, so every later tool call hangs; seen
+1. `partner`: the background stance job can wait forever on an action's result
+   while holding the adapter's lock, so every later tool call hangs; seen
    after the partner followed through a zone line and a second `partner` call.
 2. `set_offline_assignment`: `area` takes only a zone id (`thornwick-downs`); a
    zone's name or a camp (what `assign` takes) is refused `offline_area`, and the
    description does not say so.
 3. Sneaking is in `observe`'s effects only; `look` and `whois` do not say a
-   character is sneaking, for self or others (the bridge does, SEQ-553).
-4. No way to ask to see a crowded-out character (`show_character`, SEQ-549) through
+   character is sneaking, for self or others (the browser bridge does).
+4. No way to ask to see a crowded-out character (`show_character`, which the wire has) through
    `act` or a tool.
 5. `discard` accepted a Wolf Pelt, which a vendor buys; the tool says only a Common
    item no vendor buys.
