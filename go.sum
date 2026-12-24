@@ -1,7 +1,11 @@
+ergo.services/application/observer v0.3.1 h1:xEXqFjw11x6umeBd+2s9rGrn/s7Uo/hJG4oXypTnyqw=
+ergo.services/application/observer v0.3.1/go.mod h1:SV9VqcCskfy3sxU3jvCqfu7pe4ThgYRXFuZ56C3Yct0=
 ergo.services/ergo v1.999.330 h1:9reLfSUoaAmg1ITcdTGGhJ9UXawQW+xR9yeqHbjsddE=
 ergo.services/ergo v1.999.330/go.mod h1:2WcCdXUIZvCfy9Kkac3Sx6V/tB23Mx3yK6xz77hRfbM=
-github.com/GeneStevens/seq v0.0.0-20261102003052-8ae47afe52b2 h1:LWAisR9CqFPyPfCjZ43Dn+KAWjv60nxJRO7RTLZl3vA=
-github.com/GeneStevens/seq v0.0.0-20261102003052-8ae47afe52b2/go.mod h1:Y8tpZPy0k/+Xwog7ikwDlPMHfJoUX5t2TiGAg2904NI=
+ergo.services/meta/sse v0.3.1 h1:k6JXMUqI+piRW4qhAhoY7yYumRdfw3sqw8hpBElTkSE=
+ergo.services/meta/sse v0.3.1/go.mod h1:I8m5eokhSEZLq6Q16R3zTq/d2ydim2G/xx5FNPPfTn8=
+github.com/GeneStevens/seq v0.0.0-20261224093541-a6a96bf4b5e2 h1:7rTdYT1spI49mhD1U0bkl1fsgIplWP2FZBYxg2+a6YA=
+github.com/GeneStevens/seq v0.0.0-20261224093541-a6a96bf4b5e2/go.mod h1:ej3HLpstuWqO5Al5if9dcyeGRTX6E4E4VovMm+/bQKw=
 github.com/coder/websocket v1.8.15 h1:6B2JPeOGlpff2Uz6vOEH1Vzpi0iUz20A+lPVhPHtNUA=
 github.com/coder/websocket v1.8.15/go.mod h1:NX3SzP+inril6yawo5CQXx8+fk145lPDC6pumgx0mVg=
 github.com/davecgh/go-spew v1.1.0/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=

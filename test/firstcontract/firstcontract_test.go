@@ -575,8 +575,8 @@ func TestLauncherCredentialFileNames(t *testing.T) {
 	}
 }
 
-// TestLauncherNamesWhatIsMissing: with no server URL or no credential, the first
-// tool call, in any client, is answered with exactly which setting is missing and how
+// TestLauncherNamesWhatIsMissing: with no server URL, or a credential file that
+// cannot be read, the first tool call (no credential at all plays as yourself), in any client, is answered with exactly which setting is missing and how
 // to set it for that client. The old message named SEQ_AGENT_CREDENTIAL, which a
 // player never sets.
 func TestLauncherNamesWhatIsMissing(t *testing.T) {
@@ -592,9 +592,8 @@ func TestLauncherNamesWhatIsMissing(t *testing.T) {
 		want   []string
 	}{
 		{"claude no url", "", []string{"SEQ_CREDENTIAL_FILE=" + cred}, []string{"SEQ_SERVER_URL", "/plugin configure seq@seq"}},
-		{"claude nothing", "", nil, []string{"SEQ_SERVER_URL", "SEQ_ACCOUNT_FILE", "/plugin configure seq@seq"}},
-		{"codex no credential", "codex", []string{"SEQ_SERVER_URL=wss://x/seq/v1"}, []string{"SEQ_ACCOUNT_FILE", "codex-install.sh"}},
-		{"gemini no credential", "gemini", []string{"SEQ_SERVER_URL=wss://x/seq/v1"}, []string{"SEQ_ACCOUNT_FILE", "gemini extensions config seq"}},
+		{"claude nothing", "", nil, []string{"SEQ_SERVER_URL", "/plugin configure seq@seq"}},
+		{"codex no url", "codex", []string{"SEQ_CREDENTIAL_FILE=" + cred}, []string{"SEQ_SERVER_URL", "codex-install.sh"}},
 		{"gemini no url", "gemini", []string{"SEQ_ACCOUNT_FILE=" + cred}, []string{"SEQ_SERVER_URL", "gemini extensions config seq"}},
 		{"unreadable credential file", "codex", []string{"SEQ_SERVER_URL=wss://x/seq/v1", "SEQ_CREDENTIAL_FILE=/no/such/file"}, []string{"/no/such/file", "credential file"}},
 	} {

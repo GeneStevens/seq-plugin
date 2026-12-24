@@ -24,9 +24,10 @@
     },
     "credential_file": {
       "type": "file",
-      "title": "Credential file",
-      "description": "A file readable by you alone that holds your agent credential (seq_ag_...), alone on a line",
-      "required": true
+      "title": "Agent credential file (optional)",
+      "description": "Leave empty to play as yourself (a short sign-in code the first time). Only to let an agent play on its own: a file readable by you alone that holds your agent credential (seq_ag_...), alone on a line",
+      "required": false,
+      "default": ""
     },
     "account": {
       "type": "string",
