@@ -33,7 +33,7 @@ func TestDraughtVaultAndPuntThroughTheTools(t *testing.T) {
 	}
 
 	// The banker's next vault tier: 20 slots for 100 crowns.
-	c.call("go_to", obj{"place": "Odalys Penn"})
+	c.call("go_to", obj{"place": "Ottilie Penn"})
 	c.call("observe", obj{}, "bank_expand")
 	c.call("act", obj{"intent": "bank_expand", "npc": "banker"})
 	if got, _ := c.s.Character("c1"); got.Entity.Crowns != 85 || got.Entity.BankTiers != 1 {

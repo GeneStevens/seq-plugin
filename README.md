@@ -418,7 +418,7 @@ no chat; a local server, the server started the way that client starts it, then
 `new_character`, `look` and `logout`, where `look` must answer "You are ..."; Gemini
 starts the server itself, so its variable redaction is part of the test) and then plays a first contract in Thornwick: a local server on the
 Thornwick packs, the plugin's own `seq-mcp` command over stdio, a new character
-who takes "Word from Wickett Mill", walks there, comes back and is paid, and the
+who takes "Word from Barleycross", walks there, comes back and is paid, and the
 session's log files (one session id, no credential). A second test walks a new
 character through First Steps, and another dismisses it. A quest test plays the
 guide's own calls for the first two Barleycross quests (word to Goodman Hatch,

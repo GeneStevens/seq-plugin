@@ -373,20 +373,20 @@ func TestFirstContractInThornwick(t *testing.T) {
 
 	// A new character walks to the board, takes the scout job, does it, hands it in.
 	c.call("new_character", obj{"name": "Aria", "class": "warrior"}, "Made Aria", "level 1 warrior", "Thornwick")
-	c.call("contracts", obj{}, "You hold no contracts", "Word from Wickett Mill", "of 3 contracts this hour")
+	c.call("contracts", obj{}, "You hold no contracts", "Word from Barleycross", "of 3 contracts this hour")
 	c.call("go_to", obj{"place": "the contract board"}, "Contract Board")
-	c.call("take_contract", obj{"contract": "Word from Wickett Mill"}, "You take Word from Wickett Mill")
+	c.call("take_contract", obj{"contract": "Word from Barleycross"}, "You take Word from Barleycross")
 	c.call("use_door", obj{"door": "east-gate"}, "Thornwick Downs", "scout 0/1")
-	c.call("go_to", obj{"place": "wickett-mill"}, "Wickett Mill")
+	c.call("go_to", obj{"place": "barleycross-lane"})
 	c.call("contracts", obj{}, "done: turn it in")
 	c.call("use_door", obj{"door": "town-gate"}, "Thornwick")
-	c.call("turn_in", obj{}, "You hand in Word from Wickett Mill", "20 xp", "8 crowns")
+	c.call("turn_in", obj{}, "You hand in Word from Barleycross", "17 xp", "7 crowns")
 	look := c.call("look", obj{}, "warrior")
 	if strings.Contains(look, "Contract:") {
 		t.Errorf("the handed-in contract is still shown:\n%s", look)
 	}
-	if got, ok := c.s.Character("aria"); !ok || got.Entity.Crowns < 8 {
-		t.Errorf("the server's Aria has %d crowns, want at least 8", got.Entity.Crowns)
+	if got, ok := c.s.Character("aria"); !ok || got.Entity.Crowns < 7 {
+		t.Errorf("the server's Aria has %d crowns, want at least 7", got.Entity.Crowns)
 	}
 	c.call("logout", obj{})
 
@@ -411,7 +411,7 @@ func TestFirstStepsInThornwick(t *testing.T) {
 	defer stop()
 	c.call("new_character", obj{"name": "Bram", "class": "warrior"}, "Made Bram", "Thornwick")
 	c.call("look", obj{}, "Quest: First Steps, step 1 of 4")
-	c.call("quests", obj{}, "First Steps, step 1 of 4", "talk_to", "nothing in the game waits for it")
+	c.call("quests", obj{}, "First Steps, step 1 of 4", "talk_to", "dismiss_quest gives it up for good")
 	c.call("go_to", obj{"place": "the greeter"})
 	c.call("talk_to", obj{"npc": "the greeter"})
 	c.call("quests", obj{}, "step 2 of 4", "15 crowns")
@@ -422,7 +422,7 @@ func TestFirstStepsInThornwick(t *testing.T) {
 		t.Errorf("Bram has %d crowns after the trainer step, want at least 15", got.Entity.Crowns)
 	}
 	c.call("go_to", obj{"place": "the contract board"}, "Contract Board")
-	c.call("take_contract", obj{"contract": "Word from Wickett Mill"}, "You take Word from Wickett Mill")
+	c.call("take_contract", obj{"contract": "Word from Barleycross"}, "You take Word from Barleycross")
 	c.call("quests", obj{}, "step 4 of 4", "East Gate")
 	c.call("go_to", obj{"place": "east-gate"})
 	c.call("quests", obj{}, "step 4 of 4")
@@ -430,7 +430,7 @@ func TestFirstStepsInThornwick(t *testing.T) {
 		t.Errorf("Bram has %d xp on reaching the gate, want 0 until he crosses", got.Entity.XP)
 	}
 	c.call("use_door", obj{"door": "east-gate"}, "Thornwick Downs")
-	c.call("quests", obj{}, "no quest chain")
+	c.call("quests", obj{}, "You hold no quest")
 	if got, _ := c.s.Character("bram"); got.Entity.XP < 20 {
 		t.Errorf("Bram has %d xp after crossing, want at least 20", got.Entity.XP)
 	}
@@ -478,7 +478,7 @@ func TestDismissQuest(t *testing.T) {
 	c.call("new_character", obj{"name": "Cale", "class": "warrior"}, "Made Cale")
 	c.call("quests", obj{}, "First Steps")
 	c.call("dismiss_quest", obj{})
-	c.call("quests", obj{}, "no quest chain")
+	c.call("quests", obj{}, "You hold no quest")
 	if look := c.call("look", obj{}); strings.Contains(look, "Quest:") {
 		t.Errorf("a dismissed chain is still shown:\n%s", look)
 	}
@@ -530,7 +530,7 @@ func TestPlayingWithFriends(t *testing.T) {
 	// ooc is server-wide and out of character; whois gives the public card.
 	ann.call("chat", obj{"channel": "ooc", "text": "anyone up for a hunt?"}, "said on ooc")
 	bob.call("inbox", obj{}, "[ooc] Aria: anyone up for a hunt?")
-	ann.call("whois", obj{"name": "Bram"}, "Bram: level", "cleric", "online")
+	ann.call("whois", obj{"name": "Bram"}, "Bram [Agent]: level", "cleric", "online")
 	bob.call("ooc", obj{"on": false}, "ooc is off")
 	ann.call("chat", obj{"channel": "ooc", "text": "still there?"})
 	if strings.Contains(bob.call("inbox", obj{}), "still there?") {

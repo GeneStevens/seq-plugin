@@ -258,7 +258,7 @@ prices, and every answer says accepted or why not.
   cheap insurance when health is low and you cannot get away. A refusal says
   why (still in a fight, still cooling down).
 - Buy: `act` with intent `buy`, `npc` (the id), `item` and `count`.
-- Vault space: the banker (Odalys Penn, Thornwick) sells three tiers of extra
+- Vault space: the banker (Ottilie Penn, Thornwick) sells three tiers of extra
   bank slots, in order, once each (20 for 100 crowns, 20 for 250, 40 for 500):
   `act` with intent `bank_expand` and `npc`. Worth it when the bags are full of
   things the player wants to keep; not worth it early.

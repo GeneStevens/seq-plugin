@@ -27,13 +27,10 @@ func TestBarleycrossChainThroughTheTools(t *testing.T) {
 	s.Give("c1", func(cs *core.CharacterSave) { cs.Stats.Level = 3 })
 	c, _, _, stop := launchPlugin(t, s, binDir, "ann", "c1")
 	defer stop()
-	c.call("play_as", obj{"character": "c1"}, "Quest: First Steps")
+	c.call("play_as", obj{"character": "c1"}, "has a quest for you")
 
 	// The offer shows in observe, with the mark; look does not list offers.
 	c.call("observe", obj{}, `quest: "Word to Barleycross", offered when you talk to it`, "New quest: Word to Barleycross")
-	// One chain at a time: with First Steps running, the greeter's talk is its step. The
-	// player has said to leave it, so the agent dismisses it.
-	c.call("dismiss_quest", obj{}, "You dismiss First Steps")
 	c.call("talk_to", obj{"npc": "the greeter"})
 	c.call("quests", obj{}, "Word to Barleycross, step 1 of 1", "the way out is", "use_door")
 	c.call("use_door", obj{"door": "east-gate"}, "Thornwick Downs")
@@ -44,7 +41,7 @@ func TestBarleycrossChainThroughTheTools(t *testing.T) {
 	c.call("observe", obj{}, `"Watch the Granary", not yet offered (Finish first: Word To Barleycross)`,
 		`"Raiders' Spoil", not yet offered (Reach level 5)`)
 	c.call("talk_to", obj{"npc": "Tobias Hatch"})
-	c.call("quests", obj{}, "no quest chain")
+	c.call("quests", obj{}, "You hold no quest")
 	if got, _ := c.s.Character("c1"); got.Entity.Crowns != 8 || got.Entity.XP != 5 {
 		t.Errorf("after Word to Barleycross: %d crowns and %d xp, want 8 and 5", got.Entity.Crowns, got.Entity.XP)
 	}
@@ -69,11 +66,11 @@ func TestBarleycrossChainThroughTheTools(t *testing.T) {
 	// trail Advance, and the pay can show before the quest state the tool reads.
 	// Wait on what the assertion checks: the tool no longer showing the step.
 	for end := time.Now().Add(15 * time.Second); time.Now().Before(end); time.Sleep(50 * time.Millisecond) {
-		if strings.Contains(c.call("quests", obj{}), "no quest chain") {
+		if strings.Contains(c.call("quests", obj{}), "You hold no quest") {
 			break
 		}
 	}
-	c.call("quests", obj{}, "no quest chain")
+	c.call("quests", obj{}, "You hold no quest")
 	if got, _ := c.s.Character("c1"); got.Entity.Crowns != 18 || got.Entity.XP != 8 {
 		t.Errorf("after Watch the Granary: %d crowns and %d xp, want 18 and 8", got.Entity.Crowns, got.Entity.XP)
 	}
