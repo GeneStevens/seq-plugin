@@ -83,7 +83,7 @@ func start(t *testing.T, root string) *fixture {
 	t.Helper()
 	bin := t.TempDir()
 	run(t, root, []string{"SEQ_PLUGIN_BIN_DIR=" + bin}, filepath.Join(root, "scripts", "install-seq-mcp.sh"))
-	out := run(t, root, nil, "go", "mod", "download", "-json", pinVar(t, root, "SEQ_WORLD_MODULE")+"@"+pinVar(t, root, "SEQ_WORLD_COMMIT"))
+	out := run(t, root, nil, "go", "mod", "download", "-json", pinVar(t, root, "SEQ_WORLD_MODULE"))
 	var m struct{ Dir string }
 	if err := json.Unmarshal([]byte(out), &m); err != nil || m.Dir == "" {
 		t.Fatalf("go mod download: %v: %s", err, out)

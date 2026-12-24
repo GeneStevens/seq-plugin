@@ -62,9 +62,10 @@ func run(t *testing.T, dir string, env []string, name string, args ...string) st
 	return strings.TrimSpace(out.String())
 }
 
-// worldPacks is the seq-world checkout at the pinned commit, from the module cache.
+// worldPacks is the seq-world checkout at go.mod's version (the pinned commit,
+// scripts/check-pins.sh), from the module cache.
 func worldPacks(t *testing.T, root string, pin map[string]string) string {
-	out := run(t, root, nil, "go", "mod", "download", "-json", pin["SEQ_WORLD_MODULE"]+"@"+pin["SEQ_WORLD_COMMIT"])
+	out := run(t, root, nil, "go", "mod", "download", "-json", pin["SEQ_WORLD_MODULE"])
 	var m struct{ Dir string }
 	if err := json.Unmarshal([]byte(out), &m); err != nil || m.Dir == "" {
 		t.Fatalf("go mod download: %v: %s", err, out)
@@ -651,8 +652,8 @@ func TestServerAnnouncementReachesToolResult(t *testing.T) {
 	pin := pins(t, root)
 	binDir := buildPlugin(t, time.Now())
 	tools := t.TempDir()
-	run(t, root, []string{"GOBIN=" + tools, "GOPRIVATE=github.com/GeneStevens/*"}, "go", "install",
-		pin["SEQ_MODULE"]+"/cmd/seqd@"+pin["SEQ_COMMIT"], pin["SEQ_MODULE"]+"/cmd/seqgm@"+pin["SEQ_COMMIT"])
+	run(t, root, []string{"GOPRIVATE=github.com/GeneStevens/*"}, "go", "build", "-o", tools+string(filepath.Separator),
+		pin["SEQ_MODULE"]+"/cmd/seqd", pin["SEQ_MODULE"]+"/cmd/seqgm")
 
 	// seqd on a free loopback port, with a development account, its agent
 	// credential and a game master token (printed once).

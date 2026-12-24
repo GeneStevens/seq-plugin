@@ -8,6 +8,7 @@ require (
 	ergo.services/application/observer v0.3.1 // indirect
 	ergo.services/ergo v1.999.330 // indirect
 	ergo.services/meta/sse v0.3.1 // indirect
+	github.com/GeneStevens/seq-world v0.0.0-20261224104547-0b7b2a0e7c23 // the packs the tests serve: nothing imports it, so go mod tidy drops it (check-pins.sh says so)
 	github.com/jackc/pgpassfile v1.0.0 // indirect
 	github.com/jackc/pgservicefile v0.0.0-20240606120523-5a60cdf6a761 // indirect
 	github.com/jackc/pgx/v5 v5.11.0 // indirect

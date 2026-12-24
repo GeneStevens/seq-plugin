@@ -20,9 +20,9 @@ if [ ! -f "$dir/cert.pem" ] || [ ! -f "$dir/key.pem" ]; then
     -subj /CN=localhost -addext subjectAltName=DNS:localhost,IP:127.0.0.1 2>/dev/null
 fi
 echo "seq: building seqd at $SEQ_COMMIT ..." >&2
-GOBIN="$dir/bin" go install "$SEQ_MODULE/cmd/seqd@$SEQ_COMMIT" >&2
-# The world content at the pinned commit, from Go's module cache (read-only).
-packs=$(cd "$here/.." && go mod download -json "$SEQ_WORLD_MODULE@$SEQ_WORLD_COMMIT" |
+(cd "$here/.." && go build -o "$dir/bin/seqd" "$SEQ_MODULE/cmd/seqd") >&2
+# The world content at go.mod's version, from Go's module cache (read-only).
+packs=$(cd "$here/.." && go mod download -json "$SEQ_WORLD_MODULE" |
   sed -n 's/^[[:space:]]*"Dir": "\(.*\)",$/\1/p')/packs
 [ -d "$packs" ] || { echo "seq: could not fetch the seq-world packs" >&2; exit 1; }
 log="$dir/seqd.log"
