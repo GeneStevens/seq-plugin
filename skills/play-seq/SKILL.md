@@ -209,8 +209,10 @@ Reading the state:
   yet offered (why)`. The why is `Reach level N` or `Finish first: <quest>`, so
   tell the player what a locked quest wants and do not try to force it. Also under
   `marks:` as "New quest". `look` does not list offers.
-- To take an offered quest, `talk_to` its giver: talking takes it. If a quest you
-  expected does not start, run `observe` and read the why.
+- To take an offered quest, `talk_to` its giver: talking takes it. The talk that
+  ends one quest can start the chain's next at once, when the same person gives
+  it, so read `quests` after every talk. If a quest you expected does not start,
+  run `observe` and read the why.
 
 What to do for each kind of step (`quests` names the kind in its "Do it" and "Step"
 lines):

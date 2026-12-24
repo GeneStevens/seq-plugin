@@ -40,16 +40,14 @@ func TestBarleycrossChainThroughTheTools(t *testing.T) {
 	c.call("go_to", obj{"place": "Tobias Hatch"})
 	c.call("observe", obj{}, `"Watch the Granary", not yet offered (Finish first: Word To Barleycross)`,
 		`"Raiders' Spoil", not yet offered (Reach level 5)`)
+	// Telling Hatch ends the first quest and starts the next of the chain at once.
 	c.call("talk_to", obj{"npc": "Tobias Hatch"})
-	c.call("quests", obj{}, "You hold no quest")
 	if got, _ := c.s.Character("c1"); got.Entity.Crowns != 8 || got.Entity.XP != 5 {
 		t.Errorf("after Word to Barleycross: %d crowns and %d xp, want 8 and 5", got.Entity.Crowns, got.Entity.XP)
 	}
 
-	// The watch: take it, walk to the place, stay put out of a fight until the
-	// progress is full, then tell Hatch.
-	c.call("observe", obj{}, `"Watch the Granary", offered when you talk to it`)
-	c.call("talk_to", obj{"npc": "Tobias Hatch"})
+	// The watch: walk to the place, stay put out of a fight until the progress is
+	// full, then tell Hatch.
 	c.call("quests", obj{}, "Watch the Granary, step 1 of 1", "stay near Barleycross for 45 s without fighting", "0 of 45 seconds")
 	// quests says go_to "Barleycross", which the lane matches too (an error answer
 	// that offers "nearest Barleycross"); the agent says that.
