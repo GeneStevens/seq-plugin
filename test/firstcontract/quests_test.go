@@ -28,6 +28,9 @@ func TestBarleycrossChainThroughTheTools(t *testing.T) {
 	c, _, _, stop := launchPlugin(t, s, binDir, "ann", "c1")
 	defer stop()
 	c.call("play_as", obj{"character": "c1"}, "has a quest for you")
+	// The XP a quest pays, over what the character starts with on today's curve.
+	start, _ := c.s.Character("c1")
+	xp := func(ch testserver.Character) int64 { return int64(ch.Entity.XP) - int64(start.Entity.XP) }
 
 	// The offer shows in observe, with the mark; look does not list offers.
 	c.call("observe", obj{}, `quest: "Word to Barleycross", offered when you talk to it`, "New quest: Word to Barleycross")
@@ -42,8 +45,8 @@ func TestBarleycrossChainThroughTheTools(t *testing.T) {
 		`"Raiders' Spoil", not yet offered (Reach level 5)`)
 	// Telling Hatch ends the first quest and starts the next of the chain at once.
 	c.call("talk_to", obj{"npc": "Tobias Hatch"})
-	if got, _ := c.s.Character("c1"); got.Entity.Crowns != 8 || got.Entity.XP != 5 {
-		t.Errorf("after Word to Barleycross: %d crowns and %d xp, want 8 and 5", got.Entity.Crowns, got.Entity.XP)
+	if got, _ := c.s.Character("c1"); got.Entity.Crowns != 8 || xp(got) != 5 {
+		t.Errorf("after Word to Barleycross: %d crowns and %d xp gained, want 8 and 5", got.Entity.Crowns, xp(got))
 	}
 
 	// The watch: walk to the place, stay put out of a fight until the progress is
@@ -56,8 +59,8 @@ func TestBarleycrossChainThroughTheTools(t *testing.T) {
 	// is still on after 20 s, and done, by itself, after 45 (the chain's one step).
 	c.s.Advance(20 * time.Second)
 	c.call("quests", obj{}, "Watch the Granary", "stay near Barleycross for 45 s")
-	if ch, _ := c.s.Character("c1"); ch.Entity.XP != 5 {
-		t.Errorf("the watch paid before its 45 s: %d xp", ch.Entity.XP)
+	if ch, _ := c.s.Character("c1"); xp(ch) != 5 {
+		t.Errorf("the watch paid before its 45 s: %d xp gained", xp(ch))
 	}
 	c.s.Advance(30 * time.Second)
 	// The server settles the step on its own tick; under a loaded host that can
@@ -69,8 +72,8 @@ func TestBarleycrossChainThroughTheTools(t *testing.T) {
 		}
 	}
 	c.call("quests", obj{}, "You hold no quest")
-	if got, _ := c.s.Character("c1"); got.Entity.Crowns != 18 || got.Entity.XP != 8 {
-		t.Errorf("after Watch the Granary: %d crowns and %d xp, want 18 and 8", got.Entity.Crowns, got.Entity.XP)
+	if got, _ := c.s.Character("c1"); got.Entity.Crowns != 18 || xp(got) != 8 {
+		t.Errorf("after Watch the Granary: %d crowns and %d xp gained, want 18 and 8", got.Entity.Crowns, xp(got))
 	}
 	// The next quest is still locked by level, and the tool says so.
 	c.call("observe", obj{}, `"Raiders' Spoil", not yet offered (Reach level 5)`)
