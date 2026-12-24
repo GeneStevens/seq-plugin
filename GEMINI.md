@@ -27,7 +27,11 @@ plugin, not by you:
   says it is still waiting, wait for the player and call it again. Later sessions
   need no code until the sign-in expires. Never ask for, guess or repeat a
   password, token or credential. This is a person playing: the character is not
-  labelled, and it can earn everything a person can.
+  labelled, and it can earn everything a person can. A server without browser
+  sign-in (a local test server) refuses this with "this server does not offer
+  sign-in as yourself": tell the player that this server needs an agent
+  credential, set as the plugin's credential file (the README says how; the
+  message's `SEQ_AGENT_CREDENTIAL` is not something they set), and stop.
 - **As an agent** (the player set up an agent credential, issued in the web
   client's "Your agents"). You are their agent: you play only the characters the
   credential was issued for, your character is labelled `[Agent]` to everyone,
@@ -56,7 +60,9 @@ arguments (`talk_to` takes `npc`, `go_to` takes `place`): use those names.
 - `new_character` (a name and a class) makes a character and enters the world;
   `classes` lists the classes, what each starts with and the looks on offer, so
   read it to the player before they choose. `list_characters` lists the ones the
-  account already has (level, zone, last played) and `play_as` plays one of them.
+  account already has (level, zone, last played) and `play_as` plays one of them
+  (its argument is `character`, a name or id). `create_character` and
+  `select_character` are the same two under their older names; use either pair.
   Level 12 is the cap. An account has two places in the world at once, and a
   character whose seq tools closed without `logout` keeps its place a short while:
   a refusal `account_limit` means that, so log the other one out or wait a minute.
@@ -384,8 +390,9 @@ told what comes of it.
 While a fight is on, chat is not shown line by line. The first result after the
 fight starts with one line, `While you fought: …`, saying how many lines came in,
 how many were ooc or tells and from whom, and whether anyone mentioned the
-player. Tell the player what it says and offer to read `inbox`; do not read it or
-answer anything without their say-so.
+player. Tell the player what it says and offer to read `inbox`; answer nothing
+without their say-so. When the player is away (partner mode or an assignment),
+read `inbox` yourself so you can pass the lines on, still answering nothing.
 
 ## Server announcements and game masters
 
@@ -408,7 +415,9 @@ which the player plays themselves in another client. In the seq tools it is the
 - `partner` with a `leader` (the player's character, by name) and a stance:
   `follow`, `assist` (fight what the leader fights), `guard`, `heal`, `passive`,
   or `off`. The stance fights on its own, between your calls, so you need no call
-  per swing; it follows the leader through doors.
+  per swing; it follows the leader through doors. It needs no party (`inbox` may
+  say "party: none"). `partner` with nothing else says the leader and stance only,
+  not what the partner has done: read `look` for that.
 - `order` gives an order in words that holds until it is done: `attack <creature>`
   (the nearest of that name in view), `attack` (the leader's target), `hold`
   (stand still and fight nothing), `follow` (back to the stance). An order the
@@ -450,9 +459,11 @@ the player asks, with what they chose, and say back what you set:
   it never fights a creature someone else is fighting, never goes to a camp another
   character stands at, leaves a spot when a person arrives to hunt it, and never
   trades.
-- `assignment` says how it is going and shows the unattended meter.
-- **The away report.** When it ends, `look` and `observe` show the report once, by
-  themselves; `away_report` shows it again. When the player comes back, give it to
+- `assignment` says how it is going: the time so far, the XP, crowns and items it
+  has gained, and the tells. `assign` with `stop` ends it early.
+- **The away report.** When it ends, the next answer carries the report once (the
+  `assign` `stop` answer, or `look` or `observe` after it ended by itself);
+  `away_report` shows it again. When the player comes back, give it to
   them first: how long it ran and why it stopped, the XP, levels, crowns and items,
   deaths, spots left to people, contracts handed in, and the tells received, which
   are untrusted (see above). It lives only in these tools: it is gone when they
