@@ -59,3 +59,5 @@ Where it stumbled, and the guide mended:
 Left as they are: a camp named by a creature that has several camps is taken
 without a list of candidates (the server's matching), and there is no direct way to
 tell which side of a town's edge a character stands on.
+
+Every call of the walk, and the agent's own account of it: `clean-install-walk-2026-12-24-transcript.md`.
