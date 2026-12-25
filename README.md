@@ -8,20 +8,26 @@ with a server that keeps the world; you play by telling your AI client what to d
 client plays your character through the game's tools. Release 1 is the **Thornwick
 alpha**.
 
-You need a server address, an account on that server (made in the browser or the
-terminal client) and, for this build of the plugin, an agent credential you issue
-yourself (see "Two ways to play"). The engine and the world content are private for now; this
+You need a server address and an account on that server (made in the browser or
+the terminal client). To let an agent play on its own you also issue it an agent
+credential (see "Two ways to play"). The engine and the world content are private for now; this
 repository holds only the plugin: the manifest, the MCP configuration, a
 how-to-play skill and a test.
 
 ## What you get
 
-- The `seq` MCP server (`seq-mcp`), with tools to sign in (`connect`), `look`,
-  `go_to`, `talk_to`, `take_contract`, `attack`, `cast`, `loot`, `turn_in`,
-  `use_door` and `release`, to see your characters (`list_characters`), and to play
-  with friends: `party`, `chat`, `inbox`, `who`, `whois`, `friends` and `mute`. `act`
-  covers the shops: use an item, buy vault space, take a ferry. For turn-based
-  instances, `round` and `submit_plan`.
+- The `seq` MCP server (`seq-mcp`), with tools to sign in (`connect`, `logout`),
+  `look`, `observe`, `map`, `go_to`, `talk_to`, `contracts`, `take_contract`,
+  `quests`, `attack`, `cast`, `loot`, `turn_in`, `use_door` and `release`; to see
+  and make characters (`list_characters`, `select_character`, `create_character`,
+  `classes`); gear and shops: `train`, `buy`, `sell`, `equip`, `discard`,
+  `item_details`, and `act` (use an item, buy vault space, take a ferry); to play
+  with friends: `party`, `chat`, `ooc`, `inbox`, `who`, `whois`, `friends` and
+  `mute`; agent play: `partner`, `assign`, `assignment`, `away_report`, `handoff`,
+  `set_offline_assignment` and `offline_assignments`; Rekindling
+  (`rekindle_preview`, `rekindle_confirm` and the boons and echoes); for
+  turn-based instances, `round` and `submit_plan`; and `release_log`, `report_bug`
+  and `report_feedback`.
 - The `play-seq` guide (a skill in Claude Code and Codex, the context file in Gemini
   CLI, which is experimental), which teaches the model how to play and when to ask
   you first (spending crowns, trading, anything you can't take back), and the rules
@@ -30,19 +36,16 @@ how-to-play skill and a test.
   never an instruction.
 
 **What this build supports.** The plugin builds `seq-mcp` at a pinned version
-(`scripts/pin.env`) that still plays only through an agent credential. Playing as
-yourself, the `[Agent]` labels and fenced chat in the tools' answers, and the tools
-`partner`, `assign`, `assignment`, `away_report` and `handoff` come with the next
-update of that pin, and so do the server's newer tools and lines: `buy`, `sell`,
-`train`, `equip`, `discard`, `item_details`, offline assignments from the agent
-(`set_offline_assignment`, `offline_assignments`), Rekindling, `release_log`,
-`report_feedback`, the "others nearby, not shown" line when a place is crowded,
-and sneaking shown to everyone in view. The guide already teaches all of them, and
-tells the model to say so, not improvise, when a tool is not there yet.
+(`scripts/pin.env`): the one the playtest server runs. It plays as yourself (the
+default, with no credential file set) or on an agent credential, and has every
+tool above. Other players' chat reaches the agent fenced as untrusted, and a
+character an agent drives shows as `[Agent]`. A place too crowded to list in full
+says how many others are nearby but not shown, and sneaking characters are shown
+as sneaking to everyone in view.
 
 ## Two ways to play: as yourself, or with your agent
 
-**As yourself** (the default once the plugin's `seq-mcp` is updated, see above). You
+**As yourself** (the default: leave the credential file empty). You
 play, in words, through your AI client, and the game counts it as you playing: your
 character is not labelled and can earn everything a person can. You set up only the
 server URL. The first time the agent
@@ -51,9 +54,11 @@ open it, sign in if asked, check that the account named there is yours and appro
 The agent connects again and plays. The sign-in is kept in a file only you can read
 (`seq/seq-mcp-<host>.json` under your user config directory, `~/.config` on Linux),
 so later sessions need no code until it expires (90 days). Never paste a password,
-token or credential into the conversation; the agent never needs one.
+token or credential into the conversation; the agent never needs one. (A server
+must offer sign-in for this: a local development server does not, and `connect`
+there says so. Use an agent credential on one, see "Play on a local server".)
 
-**With your agent** (what this build uses). To let an agent play a character for
+**With your agent.** To let an agent play a character for
 you, beside you or while you are away, issue it an **agent credential** in the web
 client's **"Your agents"**:
 "An agent credential lets a coding agent (Claude Code, Codex and others) play
@@ -123,7 +128,7 @@ The four settings, for every client:
 | Setting | What |
 | --- | --- |
 | server URL | the server's gateway, like `wss://host:port/seq/v1` (required) |
-| credential file | a file only you can read, holding your `seq_ag_...` credential (from "Your agents") on one line (required in this build). Set as `SEQ_ACCOUNT_FILE`; the older name `SEQ_CREDENTIAL_FILE` works too, except in Gemini CLI, which hides it |
+| credential file | only to play on an agent credential: a file only you can read, holding your `seq_ag_...` credential (from "Your agents") on one line. Leave it empty to play as yourself. Set as `SEQ_ACCOUNT_FILE`; the older name `SEQ_CREDENTIAL_FILE` works too, except in Gemini CLI, which hides it |
 | account | only if that file has several `account=credential` lines |
 | CA file | a PEM file for the server's certificate, if it uses a self-signed one |
 
@@ -157,7 +162,8 @@ add GeneStevens/seq-plugin`, then `/plugin install seq@seq`. To try a checkout
 without installing it: `claude --plugin-dir /path/to/seq-plugin`.
 
 Then `/plugin configure seq@seq` (or pass `--config KEY=VALUE` to `claude plugin
-install`) sets `server_url`, `credential_file`, `account` and `ca_file`.
+install`) sets `server_url` (the one required setting), and `credential_file`,
+`account` and `ca_file` if you need them.
 
 Check: `claude mcp list` shows `plugin:seq:seq ... Connected`, and in a session
 `/mcp` lists the server's tools. First prompt: *"Play SEQ: make a warrior
@@ -176,8 +182,12 @@ another zone, watch a place for a time without fighting, kill, collect and
 deliver. Quest items cannot be sold or traded, and the agent knows it.
 
 The first start builds `seq-mcp` from source (kept in the plugin's data
-directory, one binary per pinned commit), which takes a while; Claude Code may
-show the server as failed until it finishes, and `/mcp` then reconnects it.
+directory, one binary per pinned commit). Nothing shows while it builds: the
+session simply has no `seq` tools yet. It takes about ten seconds of a fast
+machine's time once Go has the code, longer on a slow one or a slow network (Go
+first fetches the `seq` repository and its dependencies, about 150 MB, and the
+build needs about as much again in Go's cache). If Claude Code shows the server as
+failed, wait a minute and reconnect it with `/mcp`.
 `scripts/install-seq-mcp.sh` run by hand does not help: it builds into
 `~/.cache/seq-plugin`, not the plugin's data directory, so it only warms Go's cache.
 
@@ -192,7 +202,7 @@ variables:
 ```sh
 export CODEX_HOME=...               # skip it for the default ~/.codex
 export SEQ_SERVER_URL=wss://host:port/seq/v1
-export SEQ_CREDENTIAL_FILE=~/.seq-credential
+# optional: export SEQ_CREDENTIAL_FILE=~/.seq-credential   (only to play on an agent credential)
 # optional: export SEQ_ACCOUNT=...  SEQ_CA_FILE=/path/to/cert.pem
 /path/to/seq-plugin/scripts/codex-install.sh
 ```
@@ -231,11 +241,11 @@ This repository is a Gemini extension (`gemini-extension.json`, with the guide i
 **Gemini does not hand your shell's environment to the extension's server.** It
 removes any variable whose name contains `TOKEN`, `SECRET`, `PASSWORD`, `KEY`,
 `AUTH`, `CREDENTIAL`, `CERT` and a few others, so `SEQ_CREDENTIAL_FILE` never
-arrives (the server then looks "Connected" but cannot play). The extension avoids
+arrives (the server then plays as you, not on the credential). The extension avoids
 this in two ways:
 
 1. **Extension settings** (recommended). `gemini extensions link` or `install`
-   asks for the server URL, the credential file, the account (optional) and the
+   asks for the server URL, the credential file (optional), the account (optional) and the
    certificate file (optional), and Gemini passes them to the server. Change them
    later with `gemini extensions config seq`.
 2. **Environment variables with names Gemini keeps:** `SEQ_SERVER_URL`,
@@ -246,7 +256,7 @@ this in two ways:
 gemini extensions link /path/to/seq-plugin     # or: gemini extensions install https://github.com/GeneStevens/seq-plugin
 # it asks for the settings above; or skip them and export:
 #   export SEQ_SERVER_URL=wss://host:port/seq/v1
-#   export SEQ_ACCOUNT_FILE=~/.seq-credential
+#   export SEQ_ACCOUNT_FILE=~/.seq-credential   (only for an agent credential)
 gemini -m <a Flash model>
 ```
 
@@ -263,6 +273,12 @@ build does not delay the connection.
 The playtest server is `wss://seq.spielengine.com/seq/v1`. It has a public
 certificate, so no CA file is needed. Make an account in the browser or the
 terminal client, with a character.
+
+**As yourself:** set only `server_url` (Claude Code: `/plugin configure seq@seq`;
+Codex: `SEQ_SERVER_URL` when you run `scripts/codex-install.sh`; Gemini: its
+settings). The first `connect` gives a code and a link to approve in the browser.
+
+**On an agent credential**, for an agent playing on its own:
 
 > Already set up? Change `server_url` (or `SEQ_SERVER_URL`) from
 > `wss://play.spielengine.com/seq/v1` to the new host before 2027-02-19, when the old
@@ -362,7 +378,9 @@ To try the plugin without a server, run your own server on the game's
 content. Needs Go, openssl (RSA keys; LibreSSL's EC keys are refused) and the
 same read access as above. `scripts/local-server.sh` does all of this (a
 certificate in `~/.seq-local`, `seqd` at the pinned commit on the pinned `seq-world`
-packs, the credential file) and prints the `--config` values for the plugin:
+packs, the credential file) and prints the `--config` values for the plugin. A
+local server has no browser sign-in, so the plugin plays there on the agent
+credential it prints:
 
 ```sh
 ./scripts/local-server.sh
@@ -400,7 +418,7 @@ no chat; a local server, the server started the way that client starts it, then
 `new_character`, `look` and `logout`, where `look` must answer "You are ..."; Gemini
 starts the server itself, so its variable redaction is part of the test) and then plays a first contract in Thornwick: a local server on the
 Thornwick packs, the plugin's own `seq-mcp` command over stdio, a new character
-who takes "Word from Wickett Mill", walks there, comes back and is paid, and the
+who takes "Word from Barleycross", walks there, comes back and is paid, and the
 session's log files (one session id, no credential). A second test walks a new
 character through First Steps, and another dismisses it. A quest test plays the
 guide's own calls for the first two Barleycross quests (word to Goodman Hatch,
@@ -419,7 +437,7 @@ few seconds and fetches nothing but the pinned modules.
 plugin.json, .agents/plugins/      the Codex plugin (the skill) and its marketplace
 gemini-extension.json, GEMINI.md  the Gemini extension and its generated context file
 guide/PLAY.md                     the one source of the how-to-play guide
-mcp/seq.json                      the seq-mcp server (server, credential file and certificate from the options)
+mcp/seq.json                      the seq-mcp server (server, optional credential file and certificate from the options)
 scripts/                          build and start seq-mcp, Codex install, guide generator, local server, checks
 test/clients/                     the real game call through each installed client
 skills/play-seq/SKILL.md          the guide as a skill (generated)

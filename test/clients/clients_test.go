@@ -13,7 +13,8 @@
 //     SEQ_LAUNCH_REPORT set, and the launcher writes the SEQ_ settings that
 //     reached it. The test then starts the launcher with exactly that environment.
 //     So Gemini's own redaction of names like CREDENTIAL decides what the server
-//     gets. The old setup, the credential in SEQ_CREDENTIAL_FILE only, must fail.
+//     gets. The old setup, the credential in SEQ_CREDENTIAL_FILE only, must not play
+//     on the credential.
 package clients
 
 import (
@@ -82,7 +83,7 @@ func start(t *testing.T, root string) *fixture {
 	t.Helper()
 	bin := t.TempDir()
 	run(t, root, []string{"SEQ_PLUGIN_BIN_DIR=" + bin}, filepath.Join(root, "scripts", "install-seq-mcp.sh"))
-	out := run(t, root, nil, "go", "mod", "download", "-json", pinVar(t, root, "SEQ_WORLD_MODULE")+"@"+pinVar(t, root, "SEQ_WORLD_COMMIT"))
+	out := run(t, root, nil, "go", "mod", "download", "-json", pinVar(t, root, "SEQ_WORLD_MODULE"))
 	var m struct{ Dir string }
 	if err := json.Unmarshal([]byte(out), &m); err != nil || m.Dir == "" {
 		t.Fatalf("go mod download: %v: %s", err, out)
@@ -402,8 +403,10 @@ func (f *fixture) gemini(t *testing.T, root string) {
 			t.Fatalf("Gemini no longer strips SEQ_CREDENTIAL_FILE; this check's reason is gone: %v", env)
 		}
 		texts, isErr := f.call(t, launcher, nil, append(env, "SEQ_CLIENT=gemini"), "new_character")
-		if !isErr[0] || !strings.Contains(texts[0], "SEQ_ACCOUNT_FILE") {
-			t.Fatalf("the old setup should fail naming SEQ_ACCOUNT_FILE, got (error=%v): %s", isErr[0], texts[0])
+		// With no credential the launcher plays as yourself, which a local server
+		// without browser sign-in refuses: the credential never arrived.
+		if !isErr[0] || !strings.Contains(texts[0], "as yourself") {
+			t.Fatalf("the old setup should fail, playing as yourself without the credential, got (error=%v): %s", isErr[0], texts[0])
 		}
 		t.Logf("the old setup fails, as it must: %s", texts[0])
 	})
