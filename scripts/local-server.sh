@@ -10,7 +10,7 @@
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 . "$here/pin.env"
-export GOPRIVATE=${GOPRIVATE:-github.com/GeneStevens/*}
+. "$here/go-private.sh"
 addr=${SEQ_ADDR:-127.0.0.1:8443}
 dir=${SEQ_LOCAL_DIR:-$HOME/.seq-local}
 umask 077

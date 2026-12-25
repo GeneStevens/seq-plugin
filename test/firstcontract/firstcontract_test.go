@@ -652,7 +652,7 @@ func TestServerAnnouncementReachesToolResult(t *testing.T) {
 	pin := pins(t, root)
 	binDir := buildPlugin(t, time.Now())
 	tools := t.TempDir()
-	run(t, root, []string{"GOPRIVATE=github.com/GeneStevens/*"}, "go", "build", "-o", tools+string(filepath.Separator),
+	run(t, root, nil, "go", "build", "-o", tools+string(filepath.Separator),
 		pin["SEQ_MODULE"]+"/cmd/seqd", pin["SEQ_MODULE"]+"/cmd/seqgm")
 
 	// seqd on a free loopback port, with a development account, its agent
@@ -739,4 +739,33 @@ func (l *lockedBuffer) String() string {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	return l.b.String()
+}
+
+// TestGoPrivateOnlyOnTheDefaultProxy: the build scripts point Go at git for
+// the private modules only on Go's default proxy. A mirror (its own GOPROXY)
+// or a GOPRIVATE the environment set, even empty, is left alone: forcing
+// GOPRIVATE there sent Go to git, past the mirror, and the build failed.
+func TestGoPrivateOnlyOnTheDefaultProxy(t *testing.T) {
+	root := repoRoot(t)
+	fakes := t.TempDir()
+	goStub := "#!/bin/sh\nif [ \"$2\" = GOPROXY ]; then echo \"$FAKE_GOPROXY\"; else echo \"$FAKE_GOPRIVATE\"; fi\n"
+	if err := os.WriteFile(filepath.Join(fakes, "go"), []byte(goStub), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	const def = "https://proxy.golang.org,direct"
+	for _, c := range []struct {
+		name, setup, proxy, goenvPrivate, want string
+	}{
+		{"player on the default proxy", "unset GOPRIVATE", def, "", "github.com/GeneStevens/*"},
+		{"a mirror", "unset GOPRIVATE", "file:///mirror,off", "", "unset"},
+		{"GOPRIVATE set empty", "GOPRIVATE=; export GOPRIVATE", def, "", ""},
+		{"GOPRIVATE set by the player", "GOPRIVATE=example.com/*; export GOPRIVATE", def, "", "example.com/*"},
+		{"GOPRIVATE in go env", "unset GOPRIVATE", def, "example.com/*", "unset"},
+	} {
+		env := []string{"PATH=" + fakes + string(os.PathListSeparator) + os.Getenv("PATH"), "FAKE_GOPROXY=" + c.proxy, "FAKE_GOPRIVATE=" + c.goenvPrivate}
+		got := run(t, root, env, "sh", "-c", c.setup+`; . scripts/go-private.sh; printf %s "${GOPRIVATE-unset}"`)
+		if got != c.want {
+			t.Errorf("%s: GOPRIVATE %q, want %q", c.name, got, c.want)
+		}
+	}
 }

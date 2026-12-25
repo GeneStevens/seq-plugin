@@ -120,8 +120,9 @@ All three need Go (to build `seq-mcp`), a clone of this repository, and **read
 access to the private `seq` repository on GitHub** from this machine: in M10
 `seq-mcp` is built from source at a pinned commit (`scripts/pin.env`) on first
 start. Prebuilt binaries come later. Check with `git ls-remote
-https://github.com/GeneStevens/seq` (or `gh auth status`). The launcher sets
-`GOPRIVATE` itself when it builds.
+https://github.com/GeneStevens/seq` (or `gh auth status`). On Go's default proxy the launcher sets
+`GOPRIVATE` itself when it builds; if you set `GOPROXY` or `GOPRIVATE`
+yourself, it leaves them as they are.
 
 The four settings, for every client:
 

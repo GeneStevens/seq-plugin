@@ -15,8 +15,8 @@ if [ ! -x "$bin" ]; then
   tmp=$(mktemp -d "$dir/build.XXXXXX")
   trap 'rm -rf "$tmp"' EXIT
   echo "seq: building seq-mcp at $SEQ_COMMIT ..." >&2
-  (cd "$here/.." && GOPRIVATE=${GOPRIVATE:-github.com/GeneStevens/*} \
-    go build -o "$tmp/seq-mcp" "$SEQ_MODULE/cmd/seq-mcp") >&2 ||
+  . "$here/go-private.sh"
+  (cd "$here/.." && go build -o "$tmp/seq-mcp" "$SEQ_MODULE/cmd/seq-mcp") >&2 ||
     { echo "seq: the build failed; building needs read access to the seq repository (see README)" >&2; exit 1; }
   mv "$tmp/seq-mcp" "$bin"
 fi
