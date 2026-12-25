@@ -57,7 +57,7 @@ fi
 unset SEQ_SERVER_URL SEQ_CREDENTIAL_FILE SEQ_PLUGIN_BIN_DIR
 if command -v codex >/dev/null 2>&1 || command -v gemini >/dev/null 2>&1; then
   cd "$root"
-  SEQ_CHECK_CLIENTS=1 go test -count=1 -v ./test/clients >"$tmp/calls.out" 2>&1 ||
+  SEQ_CHECK_CLIENTS=1 GOPRIVATE=${GOPRIVATE:-github.com/GeneStevens/*} go test -count=1 -v ./test/clients >"$tmp/calls.out" 2>&1 ||
     { grep -v '^[0-9]\{10,\} ' "$tmp/calls.out" >&2; fail "a client could not make a real game call"; }
   grep -E '^\s+clients_test.go:[0-9]+: (codex|gemini)' "$tmp/calls.out" || true
   echo "clients: real game calls ok"

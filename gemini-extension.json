@@ -10,8 +10,8 @@
       "envVar": "SEQ_SERVER_URL"
     },
     {
-      "name": "Agent credential file (optional)",
-      "description": "Leave empty to play as yourself (a sign-in code the first time). Only for an agent on its own: the path of a file only you can read that holds your agent credential (seq_ag_...) alone on a line",
+      "name": "Credential file",
+      "description": "The path of a file only you can read that holds your agent credential (seq_ag_...) alone on a line",
       "envVar": "SEQ_ACCOUNT_FILE"
     },
     {
@@ -28,9 +28,7 @@
   "mcpServers": {
     "seq": {
       "command": "${extensionPath}${/}scripts${/}seq-mcp-run.sh",
-      "env": {
-        "SEQ_CLIENT": "gemini"
-      },
+      "env": { "SEQ_CLIENT": "gemini" },
       "timeout": 120000
     }
   }
