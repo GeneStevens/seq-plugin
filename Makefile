@@ -3,13 +3,7 @@
 # seq-mcp over stdio), plus that the guide copies match guide/PLAY.md and that
 # Codex CLI and Gemini CLI accept the packaging and make a real game call (skipped if not installed). Needs Go and read access to the private seq and
 # seq-world repositories (see README); nothing else is fetched.
-# GOPRIVATE only on Go's default proxy (as scripts/go-private.sh): an
-# environment with its own GOPROXY or GOPRIVATE keeps them.
-ifeq ($(origin GOPRIVATE),undefined)
-ifeq ($(shell . ./scripts/go-private.sh; printf %s "$$GOPRIVATE"),github.com/GeneStevens/*)
-export GOPRIVATE := github.com/GeneStevens/*
-endif
-endif
+export GOPRIVATE ?= github.com/GeneStevens/*
 
 .PHONY: verify
 verify:

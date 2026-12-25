@@ -11,7 +11,7 @@ trap 'rm -rf "$tmp"' EXIT
   cat <<'H'
 ---
 name: play-seq
-description: How to play SEQ, a multiplayer fantasy RPG, through the seq tools (connect, look, go_to, take_contract, attack, loot, turn_in, release, buy, sell, train, equip, party, chat, act for the vault and ferries, and partner, assign, away_report, handoff and offline assignments for agent play). Use when the player asks to play SEQ, sign in, make a character, take a contract, fight, play with friends, set a partner or an assignment, hand off turns, or check what is going on in the game.
+description: How to play SEQ, a multiplayer fantasy RPG, through the seq tools (connect, look, go_to, take_contract, attack, loot, turn_in, release, party, chat, act for shops, the vault and ferries, and partner, assign, away_report and handoff for agent play). Use when the player asks to play SEQ, sign in, make a character, take a contract, fight, play with friends, set a partner or an assignment, hand off turns, or check what is going on in the game.
 ---
 
 H

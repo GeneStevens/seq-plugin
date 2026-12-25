@@ -9,11 +9,10 @@
 # the MCP stream, so nothing but seq-mcp writes to it.
 #
 # The credential file is SEQ_ACCOUNT_FILE or its older name SEQ_CREDENTIAL_FILE
-# (either works in every client); it is optional: without one, seq-mcp plays as
-# the player, signing in with a code at the first connect. Gemini CLI drops any environment variable whose
+# (either works in every client). Gemini CLI drops any environment variable whose
 # name contains CREDENTIAL, KEY, TOKEN, AUTH, CERT and the like before it starts a
-# server, so SEQ_ACCOUNT_FILE is the name to use there. If the server URL is
-# missing, or a credential file is set but unreadable, seq-mcp is not started: a stand-in server answers the first
+# server, so SEQ_ACCOUNT_FILE is the name to use there. If the server URL or the
+# credential is missing, seq-mcp is not started: a stand-in server answers the first
 # tool call with what is missing and how to set it for the client in use.
 # SEQ_LAUNCH_REPORT=<file>, if set, gets the SEQ_ settings that arrived (names and
 # values; never the credential itself): `scripts/check-clients.sh` reads it.
@@ -39,18 +38,18 @@ if [ -n "${SEQ_LAUNCH_REPORT:-}" ]; then
 fi
 
 # What is missing, said for the client that started us.
-# With no credential file seq-mcp plays as yourself (a sign-in code at the first
-# connect); a credential file that is set but cannot be read is a mistake.
 missing=
 [ -n "${SEQ_SERVER_URL:-}" ] || missing="the server URL (SEQ_SERVER_URL)"
-if [ -n "${SEQ_CREDENTIAL_FILE:-}" ] && [ ! -r "$SEQ_CREDENTIAL_FILE" ]; then
+if [ -z "${SEQ_CREDENTIAL_FILE:-}" ] && [ -z "${SEQ_AGENT_CREDENTIAL:-}" ]; then
+  missing="${missing:+$missing and }the credential file (SEQ_ACCOUNT_FILE)"
+elif [ -n "${SEQ_CREDENTIAL_FILE:-}" ] && [ ! -r "$SEQ_CREDENTIAL_FILE" ]; then
   missing="${missing:+$missing and }a readable credential file (the file $SEQ_CREDENTIAL_FILE is not there or cannot be read)"
 fi
 if [ -n "$missing" ]; then
   case "${SEQ_CLIENT:-}" in
-    codex) how="Set SEQ_SERVER_URL (and SEQ_CREDENTIAL_FILE only to play on an agent credential) in your shell and run scripts/codex-install.sh again (see the README, Codex CLI)." ;;
-    gemini) how="Run: gemini extensions config seq   (it asks for each setting). Or export SEQ_SERVER_URL (and SEQ_ACCOUNT_FILE, for an agent credential) where you start gemini; Gemini CLI hides any variable whose name contains CREDENTIAL, so SEQ_CREDENTIAL_FILE does not reach SEQ there." ;;
-    *) how="Run /plugin configure seq@seq in Claude Code and set Server URL (and Credential file only to play on an agent credential; see the README)." ;;
+    codex) how="Set SEQ_SERVER_URL and SEQ_CREDENTIAL_FILE in your shell and run scripts/codex-install.sh again (see the README, Codex CLI)." ;;
+    gemini) how="Run: gemini extensions config seq   (it asks for each setting). Or export SEQ_SERVER_URL and SEQ_ACCOUNT_FILE where you start gemini; Gemini CLI hides any variable whose name contains CREDENTIAL, so SEQ_CREDENTIAL_FILE does not reach SEQ there." ;;
+    *) how="Run /plugin configure seq@seq in Claude Code and set Server URL and Credential file (see the README)." ;;
   esac
   msg="SEQ is not set up: it is missing $missing. $how"
   echo "seq: $msg" >&2
